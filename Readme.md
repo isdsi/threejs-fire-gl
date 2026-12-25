@@ -1,7 +1,5 @@
 # threejs-fire-gl
 
-**English | [한국어](./Readme.ko.md)**
-
 ![threejs-fire-gl screenshot](./images/screenshot.png)
 
 A real-time **2D-fluid volumetric 3D campfire** library for Three.js designed to run at **60 FPS** on smartphones and mainstream PCs using **WebGL2**.
@@ -47,10 +45,11 @@ threejs-fire-gl/
 │       └── fire-dsp.js          # Procedural campfire DSP engine (from procedural-fire, MIT)
 ├── demo/
 │   └── index.html               # Standalone interactive sandbox demo
+├── images/
+│   └── screenshot.png           # Preview screenshot
 ├── vite.config.js               # Demo dev server & ES library build config
 ├── package.json
-├── Readme.en.md                 # English documentation
-├── Readme.ko.md                 # Korean documentation
+├── Readme.md                    # Documentation
 ├── LICENSE                      # MIT License (OpenGameStudios)
 └── LICENSE.procedural-fire      # Third-party MIT license notice (Leon Lin)
 ```
