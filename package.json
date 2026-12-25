@@ -14,10 +14,10 @@
   "files": [
     "src",
     "dist",
+    "images",
     "LICENSE",
     "LICENSE.procedural-fire",
-    "Readme.en.md",
-    "Readme.ko.md"
+    "Readme.md"
   ],
   "keywords": [
     "threejs",
