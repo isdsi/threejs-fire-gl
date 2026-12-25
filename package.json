@@ -1,0 +1,46 @@
+{
+  "name": "threejs-fire-gl",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Mobile-friendly WebGL2 2D-fluid volumetric 3D campfire library for Three.js with charred logs, sparks, water/steam, wind, and procedural audio.",
+  "author": "OpenGameStudios (ISDSI, 안티그래비티)",
+  "license": "MIT",
+  "main": "./src/index.js",
+  "module": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./audio/*": "./src/audio/*"
+  },
+  "files": [
+    "src",
+    "dist",
+    "LICENSE",
+    "LICENSE.procedural-fire",
+    "Readme.en.md",
+    "Readme.ko.md"
+  ],
+  "keywords": [
+    "threejs",
+    "webgl",
+    "webgl2",
+    "fire",
+    "campfire",
+    "fluid-simulation",
+    "glsl",
+    "shader",
+    "procedural-audio",
+    "OpenGameStudios"
+  ],
+  "scripts": {
+    "dev": "vite --host --port 5173",
+    "build": "vite build",
+    "preview": "vite preview --host --port 5173"
+  },
+  "peerDependencies": {
+    "three": ">=0.160.0"
+  },
+  "devDependencies": {
+    "three": "^0.172.0",
+    "vite": "^6.0.11"
+  }
+}

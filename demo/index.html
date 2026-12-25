@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>threejs-fire-gl — Standalone Demo</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #050609; color: #f7efe5; font-family: system-ui, sans-serif; touch-action: none; }
+    #c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; }
+    .bar { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 10px; border-radius: 14px; background: rgba(18,13,10,.78); border: 1px solid rgba(235,162,86,.35); backdrop-filter: blur(8px); }
+    button { padding: 7px 11px; border-radius: 9px; border: 1px solid rgba(235,162,86,.35); background: rgba(255,255,255,.06); color: #f7efe5; font-size: 12px; font-weight: 600; cursor: pointer; }
+    button:hover { border-color: #ff9447; }
+    .hud { position: fixed; top: 12px; left: 12px; padding: 6px 11px; border-radius: 999px; background: rgba(18,13,10,.72); border: 1px solid rgba(235,162,86,.28); font: 12px ui-monospace, monospace; color: #9be2a8; }
+  </style>
+</head>
+<body>
+  <canvas id="c"></canvas>
+  <div id="hud" class="hud">threejs-fire-gl</div>
+  <div class="bar">
+    <button data-act="ignite">🔥 점화</button>
+    <button data-act="stoke">🪵 장작</button>
+    <button data-act="pop">✨ 불티</button>
+    <button data-act="gust">💨 바람</button>
+    <button data-act="water">💧 물</button>
+    <button id="soundBtn">🔇 소리</button>
+    <button data-q="low">Low</button>
+    <button data-q="med">Med</button>
+    <button data-q="high">High</button>
+  </div>
+  <script type="module">
+    import * as THREE from "three";
+    import { ThreeFireGL } from "threejs-fire-gl";
+
+    const canvas = document.getElementById("c");
+    const hud = document.getElementById("hud");
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.setSize(window.innerWidth, window.innerHeight, false);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x050609);
+    scene.add(new THREE.HemisphereLight(0x283652, 0x120d0a, 0.42));
+
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 80);
+    const fire = new ThreeFireGL({
+      renderer,
+      quality: "med",
+      includeProps: true,
+      includeGround: true,
+      audioWorkletUrl: "/fire-audio/worklet.js",
+    });
+    scene.add(fire.group);
+
+    let yaw = 0.35, pitch = 0.24, dist = 2.55, drag = false, lx = 0, ly = 0;
+    canvas.addEventListener("pointerdown", (e) => { drag = true; lx = e.clientX; ly = e.clientY; });
+    canvas.addEventListener("pointermove", (e) => {
+      if (!drag) return;
+      yaw -= (e.clientX - lx) * 0.0055;
+      pitch = Math.min(1.15, Math.max(0.05, pitch + (e.clientY - ly) * 0.0042));
+      lx = e.clientX; ly = e.clientY;
+    });
+    window.addEventListener("pointerup", () => { drag = false; });
+    canvas.addEventListener("wheel", (e) => { dist = Math.min(6, Math.max(1.2, dist * Math.exp(e.deltaY * 0.001))); e.preventDefault(); }, { passive: false });
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight, false);
+    });
+
+    document.querySelectorAll("[data-act]").forEach((b) =>
+      b.addEventListener("click", () => {
+        const act = b.dataset.act;
+        if (act === "water") fire.setState({ isLit: true, intensity: Math.max(0.25, fire.state.intensity - 0.35) });
+        if (act === "stoke") fire.setState({ isLit: true, intensity: Math.min(1.35, fire.state.intensity + 0.2) });
+        if (act === "ignite") fire.setState({ isLit: true, intensity: 1.0 });
+        fire.trigger(act);
+      })
+    );
+    document.querySelectorAll("[data-q]").forEach((b) =>
+      b.addEventListener("click", () => fire.setQuality(b.dataset.q))
+    );
+    const soundBtn = document.getElementById("soundBtn");
+    soundBtn.addEventListener("click", async () => {
+      const on = await fire.toggleSound();
+      soundBtn.textContent = on ? "🔊 소리 켜짐" : "🔇 소리";
+    });
+
+    let last = performance.now(), fps = 60, frame = 0;
+    function loop(now) {
+      requestAnimationFrame(loop);
+      const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000));
+      last = now;
+      fps = fps * 0.94 + (1 / dt) * 0.06;
+      camera.position.set(Math.sin(yaw) * Math.cos(pitch) * dist, 0.42 + Math.sin(pitch) * dist, Math.cos(yaw) * Math.cos(pitch) * dist);
+      camera.lookAt(0, 0.42, 0);
+      fire.update(dt, camera);
+      renderer.render(scene, camera);
+      if (++frame % 20 === 0) hud.textContent = `${Math.round(fps)} FPS · ${fire.resolutionLabel} · ${renderer.info.render.calls}dc`;
+    }
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
